@@ -1,0 +1,21 @@
+<h1>The WebSocket Handshake</h1>
+<p>The WebSocket connection begins as a plain HTTP request. The client asks the server to "upgrade" the connection.</p>
+
+<h2>Client Request</h2>
+<pre>GET /chat HTTP/1.1
+Host: localhost:8080
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Sec-WebSocket-Version: 13</pre>
+
+<h2>How It Works</h2>
+<p>The server extracts <code>Sec-WebSocket-Key</code>, concatenates it with the magic GUID string (<code>258EAFA5-E914-47DA-95CA-C5AB0DC85B11</code>), computes the SHA-1 hash, and encodes it in Base64.</p>
+
+<p>The server responds with <code>HTTP 101 Switching Protocols</code>, including the computed <code>Sec-WebSocket-Accept</code> header. At this point, the TCP socket stays open and transitions to binary frame mode.</p>
+
+<div class="note">
+  <strong>RFC 6455 Section 4.2.2:</strong> If the client's key is <code>dGhlIHNhbXBsZSBub25jZQ==</code>, the server must respond with <code>s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</code>.
+</div>
+
+<p>This entire handshake is implemented in <code>ws_protocol.nim</code> using Nim's <code>sha1</code> and <code>base64</code> standard library modules.</p>

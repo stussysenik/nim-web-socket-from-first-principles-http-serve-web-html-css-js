@@ -1,0 +1,36 @@
+<h1>Binary Frame Protocol</h1>
+<p>WebSocket frames are binary, not text. Every message is wrapped in a header that the recipient must parse byte by byte.</p>
+
+<h2>Frame Structure (RFC 6455 Section 5.2)</h2>
+<pre> 0                   1                   2                   3
+ 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
++-+-+-+-+-------+-+-------------+-------------------------------+
+|F|R|R|R| opcode|M| Payload len |    Extended payload length    |
+|I|S|S|S|  (4b) |A|     (7b)    |             (16/64b)          |
+|N|V|V|V|       |S|             |   (if payload len==126/127)   |
++-+-+-+-+-------+-+-------------+ - - - - - - - - - - - - - - - +
+|     Masking-key (if MASK==1)  |          (4 bytes)            |
++-------------------------------+-------------------------------+
+|                          Payload Data                         |
++---------------------------------------------------------------+</pre>
+
+<h2>Byte 1 Breakdown</h2>
+<table>
+  <tr><th>Bit</th><th>Meaning</th></tr>
+  <tr><td>7 (MSB)</td><td>FIN — final fragment? (1 = yes)</td></tr>
+  <tr><td>6</td><td>RSV1 — reserved, must be 0</td></tr>
+  <tr><td>5</td><td>RSV2 — reserved, must be 0</td></tr>
+  <tr><td>4</td><td>RSV3 — reserved, must be 0</td></tr>
+  <tr><td>3-0</td><td>Opcode: 0x1=text, 0x2=binary, 0x8=close, 0x9=ping, 0xA=pong</td></tr>
+</table>
+
+<h2>Byte 2 Breakdown</h2>
+<table>
+  <tr><th>Bit</th><th>Meaning</th></tr>
+  <tr><td>7 (MSB)</td><td>MASK — is payload masked? (client MUST mask)</td></tr>
+  <tr><td>6-0</td><td>Payload length: 0-125 = actual, 126 = use next 2 bytes, 127 = use next 8 bytes</td></tr>
+</table>
+
+<div class="note">
+  <strong>Key insight:</strong> The server must never mask its frames (RFC 6455 Section 5.3). Only client-to-server frames are masked. This asymmetry prevents proxy cache poisoning.
+</div>

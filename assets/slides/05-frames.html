@@ -1,0 +1,20 @@
+<h1>Frame Inspector</h1>
+<p>Every WebSocket message is a binary frame. Let's inspect what your browser just sent and received.</p>
+
+<h2>Your Connection</h2>
+<p>Open your browser's DevTools (F12 or Ctrl+Shift+I), click the <strong>Network</strong> tab, filter by <strong>WS</strong> (WebSocket), and click the connection to localhost.</p>
+
+<p>You'll see every frame exchanged — including the text frames from the Echo Chamber, the JSON messages for slide navigation, and the cursor coordinates.</p>
+
+<h2>What You'll See</h2>
+<table>
+  <tr><th>Direction</th><th>Frame</th></tr>
+  <tr><td>Client → Server</td><td>Masked text frame: <code>{"type":"navigate","direction":"next"}</code></td></tr>
+  <tr><td>Server → Client</td><td>Unmasked text frame: <code>{"type":"slide","index":2}</code></td></tr>
+  <tr><td>Client → Server</td><td>Masked text frame: <code>{"type":"cursor","x":45.2,"y":23.1}</code></td></tr>
+  <tr><td>Server → Client</td><td>Unmasked text frame: <code>{"type":"cursors","cursors":[...]}</code></td></tr>
+</table>
+
+<div class="note">
+  <strong>Staff engineer insight:</strong> Every frame in this demo is parsed by hand-written Nim code that reads individual bits from raw TCP bytes. There's no library. No middleware. Just <code>asyncnet.recvInto()</code> and pointer arithmetic.
+</div>

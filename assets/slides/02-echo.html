@@ -1,0 +1,23 @@
+<h1>Echo Chamber</h1>
+<p>Type a message and watch the server unmask, parse, and echo it back — all through the raw TCP connection.</p>
+
+<h2>Try It</h2>
+<input id="echo-input" type="text" placeholder="Type something and press Enter..." autofocus>
+<div id="echo-output"></div>
+
+<div class="note">
+  <strong>What's happening:</strong> The browser sends a masked WebSocket text frame. The Nim server XOR-unmasks the payload, wraps it in an unmasked server frame, and writes it back to the socket. Every byte is traversed.
+</div>
+
+<h2>Frame Journey</h2>
+<table>
+  <tr><th>Step</th><th>Layer</th></tr>
+  <tr><td>1</td><td>Browser JS calls <code>ws.send("hello")</code></td></tr>
+  <tr><td>2</td><td>Browser encodes masked frame: FIN=1, opcode=0x1, MASK=1, key=4bytes</td></tr>
+  <tr><td>3</td><td>TCP segments arrive at <code>server.nim</code> recv loop</td></tr>
+  <tr><td>4</td><td><code>ws_protocol.parseFrame()</code> extracts FIN, opcode, key, payload</td></tr>
+  <tr><td>5</td><td>Payload is XOR-unmasked using cyclic 4-byte key</td></tr>
+  <tr><td>6</td><td>Server wraps in unmasked frame: <code>textFrame("hello")</code></td></tr>
+  <tr><td>7</td><td>Bytes written to socket via <code>socket.send()</code></td></tr>
+  <tr><td>8</td><td>Browser receives, parses, fires <code>onmessage</code> event</td></tr>
+</table>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebSocket from First Principles</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div id="app">
+    <div id="slideshow">
+      <div id="slide-container"></div>
+      <nav id="slide-nav">
+        <button id="prev-btn" title="Previous slide">&larr;</button>
+        <span id="slide-counter"></span>
+        <button id="next-btn" title="Next slide">&rarr;</button>
+      </nav>
+    </div>
+    <div id="status-bar">
+      <span id="connection-status" class="disconnected">Disconnected</span>
+      <span id="user-count"></span>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

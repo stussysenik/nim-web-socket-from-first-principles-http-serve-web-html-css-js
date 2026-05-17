@@ -1,0 +1,20 @@
+<h1>Live Multi-User Cursor Sharing</h1>
+<p>Open this page in a <strong>second browser tab</strong> and move your mouse. Both cursors will appear in real-time.</p>
+
+<div id="cursor-canvas"></div>
+
+<p style="margin-top:12px;color:#606080;font-size:12px;">Move your mouse inside the canvas above. Your cursor is broadcast to all connected clients via the WebSocket server.</p>
+
+<h2>How It Works</h2>
+<table>
+  <tr><th>Step</th><th>Action</th></tr>
+  <tr><td>1</td><td>Client sends <code>{"type":"cursor","x":N,"y":N,"color":"#..."}</code> on mousemove</td></tr>
+  <tr><td>2</td><td>Server stores cursor in <code>Table[ConnectionId, Cursor]</code></td></tr>
+  <tr><td>3</td><td>Server broadcasts <code>{"type":"cursors","cursors":[...]}</code> to all clients</td></tr>
+  <tr><td>4</td><td>Clients render SVG dots at each cursor position</td></tr>
+  <tr><td>5</td><td>On disconnect, cursor is removed and broadcast sent</td></tr>
+</table>
+
+<div class="note">
+  <strong>Try it:</strong> Open a second tab (Ctrl+T or Cmd+T), navigate to <code>http://localhost:8080</code>, and click through to this slide. You'll see both cursors moving independently.
+</div>

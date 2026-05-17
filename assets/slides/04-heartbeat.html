@@ -1,0 +1,25 @@
+<h1>Ping / Pong Heartbeat</h1>
+<p>WebSocket connections can stay open indefinitely. To detect dead connections, the protocol defines <strong>Ping</strong> (opcode 0x9) and <strong>Pong</strong> (opcode 0xA) control frames.</p>
+
+<h2>The Mechanism</h2>
+<p>Either endpoint may send a Ping frame. The receiver <strong>must</strong> respond with a Pong frame. Pong must echo the Ping's payload bytes.</p>
+
+<pre>Client                      Server
+  |                           |
+  |--- Ping (0x9) ----------->|
+  |                           |  parseFrame() detects opPing
+  |                           |  create pongFrame(ping.payload)
+  |<---------- Pong (0xA) ---|
+  |                           |
+  (if no pong within timeout, connection is dead)</pre>
+
+<h2>Nim Implementation</h2>
+<pre>of opPing:
+  let pong = pongFrame(frame.payload)
+  await socket.send(encodeFrame(pong))
+of opPong:
+  discard  # silently consume</pre>
+
+<div class="note">
+  <strong>Watch your terminal:</strong> The Nim server logs every ping/pong. Open your browser's DevTools (F12), go to the Network tab, filter WS, and see the control frames flowing.
+</div>
